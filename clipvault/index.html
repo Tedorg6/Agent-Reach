@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>ClipVault</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Your private library of videos ready to post." />
+    <meta name="theme-color" content="#141210" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ClipVault" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <script>
+      // Paint the right theme straight away. The real setting lives in IndexedDB; this is a copy.
+      ;(function () {
+        var t = 'system'
+        try { t = localStorage.getItem('clipvault-theme') || 'system' } catch (e) {}
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = t
+        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#F7F6F3' : '#141210'
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>ClipVault needs JavaScript turned on to work.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

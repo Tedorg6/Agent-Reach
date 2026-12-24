@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: #ff6b4a;
+  --color-accent-strong: #ff7f62;
+  --color-on-accent: #141210;
+  --color-used: var(--used);
+  --color-on-used: var(--on-used);
+  --color-film: #141210;
+  --color-on-film: #f5f0e8;
+  --color-transparent: transparent;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
+  --shadow-card: var(--card-shadow);
+  --shadow-float: var(--float-shadow);
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #141210;
+  --surface: #1e1b18;
+  --sunk: #292521;
+  --line: #322d28;
+  --edge: #7d7469;
+  --ink: #f5f0e8;
+  --muted: #aca296;
+  --used: #93c9a1;
+  --on-used: #141210;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  --float-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --sunk: #eeece7;
+  --line: #e2dfd8;
+  --edge: #8a8378;
+  --ink: #1a1815;
+  --muted: #655f56;
+  --used: #35784c;
+  --on-used: #ffffff;
+  --card-shadow: 0 1px 2px rgb(40 32 24 / 0.06), 0 1px 1px rgb(40 32 24 / 0.04);
+  --float-shadow: 0 8px 24px rgb(40 32 24 / 0.14);
+}
+
+@layer base {
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  @media (max-width: 63.99rem) { html:has(dialog[open]) { overflow: hidden; } }
+  @media (min-width: 64rem) { html { scrollbar-gutter: stable; } }
+  body { @apply bg-bg text-ink font-sans antialiased; min-height: 100dvh; }
+  h1, h2, h3 { @apply font-display; }
+  button, [role='button'], summary, label:has(input) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: not-allowed; }
+  button, a { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  ::selection { background: #ff6b4a; color: #141210; }
+  dialog { color: inherit; max-width: none; max-height: none; }
+}
+
+@utility field {
+  @apply w-full rounded-xl border border-edge bg-surface px-4 py-3 text-base leading-6 text-ink;
+  transition: border-color 150ms;
+  &:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+  &[aria-invalid='true'] { @apply border-accent; }
+}
+@utility grow-with-text {
+  field-sizing: content;
+  resize: vertical;
+}
+@utility safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+@utility safe-top { padding-top: env(safe-area-inset-top); }
+
+/* Checking off: the check fills and draws itself, then the card slides away. 400ms in all. */
+.check-mark { stroke-dasharray: 24; }
+.card-leaving { pointer-events: none; }
+.card-leaving .check-fill { animation: fill 180ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.card-leaving .check-mark { stroke: var(--on-used); animation: draw 180ms 40ms ease-out both; }
+.card-leaving > .card { animation: slide-away 190ms 210ms cubic-bezier(0.5, 0, 0.9, 0.5) both; }
+.card-back > .card { animation: slide-away 200ms 60ms cubic-bezier(0.5, 0, 0.9, 0.5) both; --slide: -40px; }
+@keyframes fill { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes slide-away { to { transform: translateX(var(--slide, 40px)) scale(0.96); opacity: 0; } }
+
+dialog::backdrop { background: rgb(12 10 8 / 0.6); }
+dialog[open]::backdrop { animation: appear 180ms ease-out; }
+dialog[open] { animation: rise 200ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+dialog[open].from-right { animation-name: from-right; }
+dialog.closing, dialog.closing::backdrop { animation: vanish 150ms ease-in forwards; }
+.toast { animation: rise 200ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes appear { from { opacity: 0; } }
+@keyframes vanish { to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(32px); } }
+@keyframes breathe { 50% { opacity: 0.55; } }
+.placeholder { @apply bg-sunk; animation: breathe 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
